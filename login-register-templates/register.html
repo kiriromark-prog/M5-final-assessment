@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% block content %}
+  <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md border border-gray-200 mt-10">
+    <h2 class="text-2xl font-bold text-gray-800 mb-6 text-center">Register New Investigator</h2>
+    <form action="/register" method="POST" class="space-y-4">
+      <input type="text" name="name" placeholder="Full Name" required class="w-full border p-2 rounded" />
+      <input type="text" name="badge_number" placeholder="Badge / ID Number" required class="w-full border p-2 rounded" />
+      <input type="email" name="email" placeholder="Official Email" required class="w-full border p-2 rounded" />
+      <input type="password" name="password" placeholder="Password" required class="w-full border p-2 rounded" />
+      <button type="submit" class="w-full bg-indigo-600 text-white py-2 rounded font-semibold hover:bg-indigo-700">Create Account</button>
+    </form>
+  </div>
+{% endblock %}
