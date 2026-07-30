@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto px-6">
+    <a href="/" class="text-indigo-600 hover:underline text-sm mb-4 inline-block">&larr; Back to Case Overview</a>
+
+    <!-- Case Details Banner -->
+    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8">
+        <div class="flex justify-between items-start">
+            <div>
+                <span class="text-sm text-indigo-600 font-bold">{{ case.case_number }}</span>
+                <h1 class="text-3xl font-bold text-gray-900">{{ case.title }}</h1>
+            </div>
+            <span class="bg-gray-100 px-3 py-1 rounded font-semibold text-sm text-gray-700">{{ case.status }}</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 text-sm text-gray-600 pt-4 border-t border-gray-100">
+            <p><strong>Crime Type:</strong> {{ case.crime_type }}</p>
+            <p><strong>Lead Investigator:</strong> {{ case.lead_investigator }}</p>
+            <p><strong>Opened Date:</strong> {{ case.opened_date }}</p>
+        </div>
+    </div>
+
+    <!-- Create & Attach Evidence Form -->
+    <div class="bg-white p-6 rounded-lg shadow-md border border-gray-200 mb-8">
+        <h2 class="text-lg font-bold text-gray-800 mb-4">Attach New Evidence to Case</h2>
+        
+        <!-- Notice enctype="multipart/form-data" for file uploads -->
+        <form action="/cases/{{ case.id }}/add-evidence" method="POST" enctype="multipart/form-data" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Evidence Name</label>
+                <input type="text" name="name" placeholder="e.g. Latent Fingerprint" required class="w-full border p-2 rounded text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Evidence Type</label>
+                <input type="text" name="evidence_type" placeholder="e.g. Forensic, Digital, Physical" required class="w-full border p-2 rounded text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Found Location</label>
+                <input type="text" name="found_location" placeholder="e.g. Vault Keypad" required class="w-full border p-2 rounded text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Confidence Score (0 - 100)</label>
+                <input type="number" name="confidence_score" placeholder="85" min="0" max="100" required class="w-full border p-2 rounded text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Importance Priority</label>
+                <select name="importance" class="w-full border p-2 rounded text-sm">
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Critical">Critical</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Collection Date</label>
+                <input type="date" name="collected_date" required class="w-full border p-2 rounded text-sm">
+            </div>
+
+            <!-- Image Upload Input -->
+            <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Evidence Photo / Scan (Optional)</label>
+                <input type="file" name="evidence_image" accept="image/*" class="w-full border p-2 rounded text-sm bg-gray-50">
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-xs font-semibold text-gray-600 mb-1">Description / Notes</label>
+                <textarea name="description" rows="2" placeholder="Provide extra details about this item..." class="w-full border p-2 rounded text-sm"></textarea>
+            </div>
+
+            <button type="submit" class="md:col-span-2 bg-indigo-600 text-white font-semibold py-2 rounded hover:bg-indigo-700 transition">
+                + Attach Evidence Record
+            </button>
+        </form>
+    </div>
+
+    <!-- Attached Evidence List -->
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">Attached Evidence Records</h2>
+    <div class="space-y-4">
+        {% for record in case.case_evidences %}
+        <div class="bg-white p-5 rounded-lg shadow border border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            
+            <!-- Thumbnail preview if image exists -->
+            {% if record.evidence.image_filename %}
+                <img src="{{ url_for('uploaded_file', filename=record.evidence.image_filename) }}" 
+                     alt="Evidence Image" 
+                     class="w-24 h-24 object-cover rounded border border-gray-300 flex-shrink-0">
+            {% else %}
+                <div class="w-24 h-24 bg-gray-100 rounded border border-gray-200 flex items-center justify-center text-xs text-gray-400 flex-shrink-0">
+                    No Image
+                </div>
+            {% endif %}
+
+            <!-- Evidence Content -->
+            <div class="flex-1">
+                <div class="flex items-center space-x-2">
+                    <h3 class="font-bold text-lg text-gray-900">{{ record.evidence.name }}</h3>
+                    <span class="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded border">{{ record.evidence.evidence_type }}</span>
+                </div>
+                <p class="text-sm text-gray-600 mt-1">{{ record.evidence.description }}</p>
+                <div class="mt-2 text-xs text-gray-500 space-x-4">
+                    <span>Found at: <strong>{{ record.found_location }}</strong></span>
+                    <span>Collected: <strong>{{ record.collected_date }}</strong></span>
+                </div>
+            </div>
+
+            <!-- Status & Scores -->
+            <div class="text-right flex-shrink-0">
+                <span class="block text-xs text-gray-500">Confidence Score</span>
+                <span class="text-lg font-bold text-green-600">{{ record.confidence_score }}%</span>
+                
+                <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded mt-1
+                    {% if record.importance == 'Critical' %} bg-red-100 text-red-800
+                    {% elif record.importance == 'High' %} bg-orange-100 text-orange-800
+                    {% else %} bg-blue-100 text-blue-800 {% endif %}">
+                    {{ record.importance }} Priority
+                </span>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-gray-50 p-6 text-center text-gray-500 rounded border border-gray-200">
+            No evidence connected to this case yet. Fill out the form above to attach evidence.
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
